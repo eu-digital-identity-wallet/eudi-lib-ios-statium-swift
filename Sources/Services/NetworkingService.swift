@@ -61,11 +61,11 @@ public actor NetworkingService: NetworkingServiceType {
   private let ssrfValidator: SSRFValidator
   private let redirectDelegate: SSRFRedirectDelegate
 
-  /// Default ephemeral session configuration.
-  /// Ephemeral sessions don't persist cookies, caches, or credentials to disk,
+  /// Session configuration based on a copy of `base`, with cookies turned off.
+  /// Ephemeral sessions (the default) don't persist cookies, caches, or credentials to disk,
   /// preventing cross-request tracking and improving privacy.
-  private static func makeEphemeralConfiguration() -> URLSessionConfiguration {
-    let config = URLSessionConfiguration.ephemeral
+  private static func makeConfiguration(from base: URLSessionConfiguration = .ephemeral) -> URLSessionConfiguration {
+    let config = (base.copy() as? URLSessionConfiguration) ?? .ephemeral
     config.httpCookieAcceptPolicy = .never
     config.httpShouldSetCookies = false
     return config
@@ -73,11 +73,18 @@ public actor NetworkingService: NetworkingServiceType {
 
   /// Creates a NetworkingService with the default configuration.
   public init() {
+    self.init(configuration: .ephemeral)
+  }
+
+  /// Creates a NetworkingService that uses a copy of `configuration`, for example to change the request timeout.
+  /// Cookies stay off, and the SSRF checks of URLs and redirects stay on.
+  /// - Parameter configuration: Session configuration to use.
+  public init(configuration: URLSessionConfiguration) {
     let validator = SSRFValidator()
     self.ssrfValidator = validator
     self.redirectDelegate = validator.makeRedirectValidatingDelegate()
 
-    let config = Self.makeEphemeralConfiguration()
+    let config = Self.makeConfiguration(from: configuration)
     self.session = URLSession(configuration: config, delegate: redirectDelegate, delegateQueue: nil)
   }
 
@@ -88,7 +95,7 @@ public actor NetworkingService: NetworkingServiceType {
     self.ssrfValidator = validator
     self.redirectDelegate = validator.makeRedirectValidatingDelegate()
 
-    let config = Self.makeEphemeralConfiguration()
+    let config = Self.makeConfiguration()
     self.session = URLSession(configuration: config, delegate: redirectDelegate, delegateQueue: nil)
   }
 
