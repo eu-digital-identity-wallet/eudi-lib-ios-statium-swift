@@ -1,5 +1,5 @@
 {
-  "originHash" : "8f79c3d325ac15bbbf2bad4665da78e277226d19cc65d6c5884462a015d6d08f",
+  "originHash" : "c62cb977b9a030c9b97eeb1bb8060575be58a4cb28399e302e3b542d6e45841c",
   "pins" : [
     {
       "identity" : "swift-collections",
@@ -13,7 +13,7 @@
     {
       "identity" : "swiftcbor",
       "kind" : "remoteSourceControl",
-      "location" : "https://github.com/niscy-eudiw/SwiftCBOR.git",
+      "location" : "https://github.com/eu-digital-identity-wallet/SwiftCBOR.git",
       "state" : {
         "revision" : "89360f74e895effa3b65e5e2f2c1e359160f8b69",
         "version" : "0.7.0"
